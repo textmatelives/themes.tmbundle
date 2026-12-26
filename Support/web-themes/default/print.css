@@ -1,85 +1,371 @@
+/*
+	Print styles for HTML output. The rules below this comment are the
+	editorial Article style. The Technical (Code) style at the end of
+	the sheet overrides them when the app sets
+	html[data-tm-print-style="technical"] (View > Preview Themes >
+	Print Style). Both share the page geometry: margins come from the
+	print info (0.5 in), so the body itself carries none, and all sizes
+	hang off the root font size, which the preview zoom scales through
+	--tm-print-zoom (see OakWebPreviewPrintZoomScript), so printed text
+	grows and shrinks with clean rewrapping instead of tiling.
+*/
+
+html {
+	font-size: calc(10.5pt * var(--tm-print-zoom, 1));
+}
+
 body {
-	font-family: "Palatino", "Book Antiqua", "Baskerville", serif;
-	font-size: 10pt;
-	margin: 2em 2em 2em 4.5em;
-}
-#tm_webpreview_header {
-	display: none;
+	margin: 0;
+	padding: 0;
+	color: #1a1a1a;
+	background: #fff;
+	font-family: "Iowan Old Style", "Charter", "Palatino", Georgia, serif;
+	font-size: 1rem;
+	line-height: 1.55;
+	font-kerning: normal;
+	font-variant-ligatures: common-ligatures;
+	overflow-wrap: break-word;
 }
 
-#tm_webpreview_footer {
-	display: none;
+#tm_webpreview_content {
+	margin: 0;
+	padding: 0;
 }
 
-	
-a:link, a:visited {
-	color: #520;
-	background: transparent;
-	font-weight: bold;
-	text-decoration: none;
+#tm_webpreview_header, #tm_webpreview_footer, #theme_switcher {
+	display: none !important;
 }
+
+h1, h2, h3, h4, h5, h6 {
+	break-after: avoid;
+	page-break-after: avoid;
+}
+
 h1 {
-	color: #333;
+	font-size: 1.85em;
+	font-weight: bold;
+	color: #111;
+	letter-spacing: -0.01em;
+	border-bottom: 0.75pt solid #333;
+	margin: 0 0 0.7em;
 }
+
+/* :first-of-type, not :first-child: the preview style <style> element
+   is the first child of #tm_webpreview_content, so an opening <h1>
+   is never :first-child. */
+h1:not(:first-of-type) {
+	margin-top: 1.4em;
+}
+
 h2 {
-	color: #222;
+	font-size: 1.35em;
+	font-weight: 600;
+	color: #1a1a1a;
+	border-bottom: 0.4pt solid #ccc;
+	margin: 1.35em 0 0.5em;
 }
 
 h3 {
-	color: #333;
+	font-size: 1.12em;
+	font-weight: bold;
+	color: #222;
+	margin: 1.15em 0 0.35em;
 }
 
 h4 {
+	font-size: 1em;
+	font-weight: 600;
 	font-style: italic;
-	color: #666;
+	color: #333;
+	margin: 1em 0 0.3em;
+}
+
+h5, h6 {
+	font-size: 0.88em;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	color: #444;
+	margin: 1em 0 0.3em;
+}
+
+p {
+	margin: 0 0 0.75em;
+	orphans: 3;
+	widows: 3;
+}
+
+/* Paragraphs justify only when the page declares a language:
+   hyphens: auto needs lang to hyphenate with, and Bundle Support's
+   htmloutput.rb emits a bare <html> with no lang, so justifying
+   unconditionally only stretches word spaces. */
+html[lang] p {
+	text-align: justify;
+	hyphens: auto;
+}
+
+/* A paragraph inside a list item (redcarpet's loose lists) is still a
+   list item: keep it ragged right even on a lang page. (0,1,3) beats
+   the (0,1,2) above. */
+html[lang] li p {
+	text-align: left;
+	hyphens: none;
+}
+
+/* List items and code/maths stay ragged right: stretching short
+   lines or formulae reads badly. */
+li, pre, code, kbd, mjx-container, .MathJax, .math, math {
+	text-align: left;
+	hyphens: none;
+}
+
+a:link, a:visited {
+	color: #1d3c6a;
+	background: transparent;
+	text-decoration: underline;
+	text-decoration-thickness: 0.05em;
+	text-underline-offset: 0.14em;
+	text-decoration-color: #8fa3bf;
 }
 
 blockquote {
-	margin: 1em 25px;
-	padding-left: 1em;
+	margin: 0.9em 0;
+	padding: 0.15em 0 0.15em 1.1em;
+	border-left: 2pt solid #9aa0a6;
+	color: #3a3f45;
+	font-style: italic;
+	break-inside: avoid;
 }
 
-code, pre {
-	color: #1C360C;
+ul, ol {
+	margin: 0 0 0.8em;
+	padding-left: 1.5em;
 }
 
+li {
+	margin-bottom: 0.25em;
+}
+
+/* Task-list items carry no bullet: the checkbox replaces it.
+   redcarpet emits the checkbox inside an ordinary bulleted <li>. */
+li:has(> input[type="checkbox"]) {
+	list-style: none;
+}
+
+/* Task-list boxes drawn explicitly: the native checkbox prints as a
+   small artefact that reads as neither empty nor ticked. The gap after
+   the box comes from redcarpet's inline margin-right, which wins over
+   anything set here, so it is not repeated. The tick is a background
+   image: pseudo-elements on replaced elements are not reliably
+   painted by WebKit in print, while a background is. */
+li input[type="checkbox"] {
+	-webkit-appearance: none;
+	appearance: none;
+	-webkit-print-color-adjust: exact;
+	print-color-adjust: exact;
+	width: 0.92em;
+	height: 0.92em;
+	border: 0.7pt solid #5f6368;
+	border-radius: 2px;
+	background-color: #fff;
+	margin-left: -1.45em;
+	vertical-align: -0.14em;
+}
+
+li input[type="checkbox"]:checked {
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.2 3L13 4.5' fill='none' stroke='%231a1a1a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+	background-repeat: no-repeat;
+	background-position: center;
+	background-size: 0.72em;
+}
+
+hr {
+	border: 0;
+	border-top: 0.5pt solid #bdbdbd;
+	margin: 1.4em 0;
+}
+
+code, pre, kbd {
+	font-family: "SF Mono", Menlo, Monaco, "Courier New", monospace;
+	font-variant-numeric: lining-nums;
+}
+
+code {
+	font-size: 0.83em;
+	background: #f5f5f3;
+	border: 0.4pt solid #e2e2dd;
+	border-radius: 2px;
+	padding: 0.06em 0.28em;
+	color: #1f2328;
+}
 
 pre {
-	padding: 10px 10px 10px 20px;
-	background-color: #f0f0f0;
-	border: 1px solid #cccbba;
+	font-size: 0.83em;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	background: #f7f7f5;
+	border: 0.5pt solid #d4d4cf;
+	border-left: 2.5pt solid #a8adb3;
+	border-radius: 2px;
+	padding: 0.7em 0.95em;
+	line-height: 1.45;
+	margin: 0.9em 0;
+	/* No break-inside: avoid: a long block would be pushed whole onto
+	   the next page, leaving the previous one half empty. Code reads
+	   fine broken across pages. */
 }
 
-.pro_table {
-	border-top: 1px solid #919699;
-	border-left: 1px solid #919699;
+pre code {
+	font-size: 1em;
+	background: transparent;
+	border: none;
+	padding: 0;
 }
-.pro_table th {
-	background: #E2E2E2;
-	border-bottom: 1px solid #919699;
-	border-right: 1px solid #919699;
-	font-weight: bold;
-	padding: 4px 8px 4px 8px;
+
+kbd {
+	font-size: 0.83em;
+	border: 0.5pt solid #bbb;
+	border-radius: 2px;
+	padding: 0.05em 0.3em;
+}
+
+table, .pro_table {
+	border-collapse: collapse;
+	width: 100%;
+	max-width: 100%;
+	margin: 1em 0;
+	font-size: 0.9em;
+	line-height: 1.4;
+	font-variant-numeric: tabular-nums;
+	border-top: 1.25pt solid #222;
+	border-bottom: 1.25pt solid #222;
+}
+
+thead {
+	display: table-header-group;
+}
+
+tr {
+	break-inside: avoid;
+}
+
+table th, .pro_table th {
+	font-weight: 600;
 	text-align: left;
+	padding: 0.4em 0.6em;
+	border-bottom: 0.6pt solid #444;
 }
-.pro_table td {
-	border-bottom: 1px solid #919699;
-	border-right: 1px solid #919699;
-	padding: 8px;
+
+table td, .pro_table td {
+	padding: 0.4em 0.6em;
 	vertical-align: top;
+	overflow-wrap: break-word;
+	border-bottom: 0.35pt solid #ddd;
+}
+
+/* Keep the 1.25pt booktabs bottom rule crisp: no hairline under the
+   last body row competing with it. */
+table tbody tr:last-child td, .pro_table tbody tr:last-child td {
+	border-bottom: none;
+}
+
+img, svg {
+	max-width: 100%;
+	height: auto;
+	break-inside: avoid;
 }
 
 .footnote {
-	color: #525151;
+	font-size: 0.75em;
+	vertical-align: super;
+	color: #3a3f45;
 }
-.footnote:before {
-	color: #525151;
-}
-.footnote:after {
-	color: #525151;
-}
+
 div.footnotes {
-   padding: 1em;
-   font-size: 90%;
-   background: #F0F0F0;
+	border-top: 0.5pt solid #bdbdbd;
+	margin-top: 1.4em;
+	padding-top: 0.6em;
+	font-size: 0.85em;
+	color: #3a3f45;
+}
+
+/*
+	Technical (Code) print style: the modernised descendant of this
+	sheet's original 2005 rules — compact sans, ragged right, grid
+	tables — without their stacked body margins, unwrapped <pre>, or
+	missing table rules. Selected from the app's Print Style menu.
+*/
+html[data-tm-print-style="technical"] body {
+	font-family: -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif;
+	line-height: 1.45;
+	font-variant-ligatures: none;
+}
+
+html[data-tm-print-style="technical"] h1 {
+	font-size: 1.5em;
+	letter-spacing: 0;
+	border-bottom: 0.5pt solid #999;
+}
+
+html[data-tm-print-style="technical"] h2 {
+	font-size: 1.25em;
+	border-bottom: 0.4pt dotted #999;
+}
+
+html[data-tm-print-style="technical"] h3 {
+	font-size: 1.08em;
+}
+
+html[data-tm-print-style="technical"] h4 {
+	font-style: normal;
+}
+
+html[data-tm-print-style="technical"] h5,
+html[data-tm-print-style="technical"] h6 {
+	text-transform: none;
+	letter-spacing: 0;
+}
+
+html[data-tm-print-style="technical"] p,
+html[data-tm-print-style="technical"] li p {
+	text-align: left;
+	hyphens: none;
+}
+
+html[data-tm-print-style="technical"] a:link,
+html[data-tm-print-style="technical"] a:visited {
+	color: #0645ad;
+	text-decoration-color: #0645ad;
+}
+
+html[data-tm-print-style="technical"] blockquote {
+	font-style: normal;
+	border-left-color: #999;
+}
+
+html[data-tm-print-style="technical"] pre {
+	background: #f4f4f4;
+	border-color: #bbb;
+	border-left: 0.5pt solid #bbb;
+}
+
+html[data-tm-print-style="technical"] table,
+html[data-tm-print-style="technical"] .pro_table {
+	border: 0.5pt solid #999;
+}
+
+html[data-tm-print-style="technical"] table th,
+html[data-tm-print-style="technical"] .pro_table th {
+	background: #eee;
+	border: 0.5pt solid #999;
+}
+
+html[data-tm-print-style="technical"] table td,
+html[data-tm-print-style="technical"] .pro_table td {
+	border: 0.5pt solid #bbb;
+}
+
+html[data-tm-print-style="technical"] table tbody tr:last-child td,
+html[data-tm-print-style="technical"] .pro_table tbody tr:last-child td {
+	border-bottom: 0.5pt solid #bbb;
 }
